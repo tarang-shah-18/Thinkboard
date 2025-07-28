@@ -1,0 +1,37 @@
+import express from "express";
+import notesRoutes from "./routes/notesRoutes.js";
+import { connectDB } from "./config/db.js";
+import dotenv from "dotenv";
+import rateLimiter from "./middleware/rateLimiter.js";
+import cors from "cors";
+
+dotenv.config();
+
+const app = express();
+const Port = process.env.Port || 5001;
+
+app.use(cors()); // This middleware will help to access the API from the frontend
+// app.use(
+//     cors({
+//         origin: "http://localhost:5173", // Replace with your frontend URL
+//     })
+// )
+app.use(express.json()); // This middleware will help to access: req.body
+app.use(rateLimiter);
+
+
+// Our simple custom middleware
+// app.use((req, res, next) => {
+//     console.log(`Req method is ${req.method} and Req URL is ${req.url}`);
+//     next();
+// }); 
+
+app.use("/api/notes", notesRoutes);
+
+connectDB().then(() => {
+    app.listen(Port, () => {
+    console.log("Server Started on port:", Port);
+});
+});
+
+
